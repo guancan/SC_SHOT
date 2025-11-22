@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube 截图面板</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #111827;
+        --muted: #94a3b8;
+        --text: #e2e8f0;
+        --accent: #22d3ee;
+        --accent-2: #a855f7;
+        --border: #1f2937;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.08), transparent 30%),
+          radial-gradient(circle at 80% 10%, rgba(168, 85, 247, 0.09), transparent 28%),
+          var(--bg);
+        color: var(--text);
+      }
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 0 0 8px;
+        letter-spacing: 0.02em;
+      }
+      p.sub {
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+      form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px 18px;
+        align-items: end;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        letter-spacing: 0.01em;
+      }
+      input[type='text'],
+      input[type='number'] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #0b1220;
+        color: var(--text);
+        font-size: 14px;
+      }
+      input[type='text']:focus,
+      input[type='number']:focus {
+        outline: 2px solid rgba(34, 211, 238, 0.35);
+        border-color: rgba(34, 211, 238, 0.35);
+      }
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #0b1220;
+      }
+      .actions {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 4px;
+      }
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.05s ease, box-shadow 0.15s ease;
+        color: #0b1220;
+      }
+      button.primary {
+        background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        box-shadow: 0 10px 30px rgba(34, 211, 238, 0.25);
+      }
+      button.secondary {
+        background: #1f2937;
+        color: var(--text);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      button:not(:disabled):active {
+        transform: translateY(1px);
+      }
+      .log {
+        margin-top: 18px;
+        background: #0b1220;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        font-family: 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
+        font-size: 13px;
+        color: var(--text);
+        min-height: 140px;
+        white-space: pre-wrap;
+        overflow: auto;
+      }
+      .tip {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      @media (max-width: 640px) {
+        .page {
+          padding: 20px 16px 36px;
+        }
+        form {
+          grid-template-columns: 1fr;
+        }
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <h1>YouTube 截图面板</h1>
+      <p class="sub">调用本地 Playwright 截图脚本，直接生成图片</p>
+
+      <div class="card">
+        <form id="shot-form">
+          <div>
+            <label for="url">视频 URL</label>
+            <input
+              id="url"
+              name="url"
+              type="text"
+              required
+              value="https://www.youtube.com/watch?v=6ILQZ-doqZ4"
+            />
+          </div>
+          <div>
+            <label for="seconds">截取秒数（逗号分隔）</label>
+            <input id="seconds" name="seconds" type="text" value="5" />
+          </div>
+          <div>
+            <label for="outputDir">输出目录（可选，默认自动按视频 ID）</label>
+            <input id="outputDir" name="outputDir" type="text" placeholder="screenshots/custom-folder" />
+          </div>
+
+          <div class="checkbox-row">
+            <input id="cropEnabled" name="cropEnabled" type="checkbox" checked />
+            <label for="cropEnabled" style="margin: 0; color: var(--text)">开启裁切</label>
+          </div>
+          <div>
+            <label for="cropX">裁切 X（设备像素）</label>
+            <input id="cropX" name="cropX" type="number" value="45" />
+          </div>
+          <div>
+            <label for="cropY">裁切 Y（设备像素）</label>
+            <input id="cropY" name="cropY" type="number" value="156" />
+          </div>
+          <div>
+            <label for="cropWidth">裁切宽度（设备像素）</label>
+            <input id="cropWidth" name="cropWidth" type="number" value="1728" />
+          </div>
+          <div>
+            <label for="cropHeight">裁切高度（设备像素）</label>
+            <input id="cropHeight" name="cropHeight" type="number" value="3070" />
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit" id="run-btn">开始截图</button>
+            <button class="secondary" type="button" id="reset-btn">重置为默认</button>
+          </div>
+        </form>
+        <div class="log" id="log-box">等待执行…</div>
+        <div class="tip">
+          默认视口：1336×2388，DPR 2。裁切参数以设备像素输入，脚本内部会按 DPR 换算裁切区域。默认输出目录会根据视频 ID 生成
+          `screenshots/&lt;video-id&gt;/`，文件名会包含视口与裁切参数。
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById('shot-form');
+      const logBox = document.getElementById('log-box');
+      const runBtn = document.getElementById('run-btn');
+      const resetBtn = document.getElementById('reset-btn');
+
+      const defaults = {
+        url: 'https://www.youtube.com/watch?v=6ILQZ-doqZ4',
+        seconds: '5',
+        cropEnabled: true,
+        cropX: 45,
+        cropY: 156,
+        cropWidth: 1728,
+        cropHeight: 3070,
+        outputDir: '',
+      };
+
+      function setLog(text) {
+        logBox.textContent = text;
+      }
+
+      function parseNumberField(value) {
+        const trimmed = String(value ?? '').trim();
+        if (trimmed === '') return undefined;
+        const num = Number(trimmed);
+        return Number.isFinite(num) ? num : undefined;
+      }
+
+      function getFormData() {
+        const data = new FormData(form);
+        return {
+          url: data.get('url')?.trim(),
+          seconds: data.get('seconds')?.trim(),
+          outputDir: data.get('outputDir')?.trim(),
+          cropEnabled: data.get('cropEnabled') === 'on',
+          cropX: parseNumberField(data.get('cropX')),
+          cropY: parseNumberField(data.get('cropY')),
+          cropWidth: parseNumberField(data.get('cropWidth')),
+          cropHeight: parseNumberField(data.get('cropHeight')),
+        };
+      }
+
+      function resetForm() {
+        form.url.value = defaults.url;
+        form.seconds.value = defaults.seconds;
+        form.outputDir.value = '';
+        form.cropEnabled.checked = defaults.cropEnabled;
+        form.cropX.value = defaults.cropX;
+        form.cropY.value = defaults.cropY;
+        form.cropWidth.value = defaults.cropWidth;
+        form.cropHeight.value = defaults.cropHeight;
+        setLog('等待执行…');
+      }
+
+      resetBtn.addEventListener('click', resetForm);
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        runBtn.disabled = true;
+        setLog('执行中...');
+        try {
+          const payload = getFormData();
+          const res = await fetch('/capture', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          let message = '';
+          if (data.ok) {
+            message += '执行成功\n';
+          } else {
+            message += '执行失败\n';
+          }
+          if (data.stdout) message += `\n[stdout]\n${data.stdout.trim()}\n`;
+          if (data.stderr) message += `\n[stderr]\n${data.stderr.trim()}\n`;
+          setLog(message.trim());
+        } catch (error) {
+          setLog(`请求异常：${error.message}`);
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

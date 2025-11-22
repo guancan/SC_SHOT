@@ -1,0 +1,21 @@
+{
+  "name": "sc_shot",
+  "version": "1.0.0",
+  "description": "Playwright demo that captures screenshots from a YouTube Shorts video at specific timestamps.",
+  "main": "scripts/capture-shorts.js",
+  "scripts": {
+    "shot": "node scripts/capture-shorts.js",
+    "web": "node server.js"
+  },
+  "keywords": [
+    "playwright",
+    "youtube",
+    "screenshot"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.48.2"
+  }
+}
