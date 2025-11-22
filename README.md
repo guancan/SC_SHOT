@@ -31,6 +31,7 @@ npm run web
 # 打开 http://localhost:3000
 ```
 默认使用当前脚本中的视口和裁切参数，未填写输出目录时会自动按视频 ID 创建子目录，生成的文件名包含视口和裁切信息。
+若端口被占用，可 `PORT=3001 npm run web`。
 
 ## 实现要点
 - `scripts/capture-shorts.js` 会等待 `<video>` 节点出现并强制播放，确保秒数计时准确。
